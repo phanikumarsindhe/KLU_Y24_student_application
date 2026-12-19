@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}3-2 registration analysis{% endblock %}
+{% block content %}
+<div class="page-heading"><div>
+  <p class="eyebrow">ACADEMIC YEAR 2026–2027 · THIRD YEAR EVEN SEMESTER</p>
+  <h1>3-2 registration analysis</h1>
+  <p class="muted">Review course selections, section issues, missing courses, and required-versus-registered credits and course hours.</p>
+</div><div class="page-actions">
+  <a class="button secondary" href="{{ url_for('registration_analysis', view='counsellors') }}">Counsellor registration counts</a>
+  <a class="button secondary" href="{{ url_for('registration_deviations') }}">View deviation report</a>
+</div></div>
+{% if not analysis.registration_row_count %}
+<div class="notice error">No eligible 3-2 registration rows were found. Students in the HTE, HTR, and HTI lists and VAC-3 rows are excluded.</div>
+{% endif %}
+<div class="stats analysis-stats">
+  <a class="stat-card stat-card-link" href="{{ url_for('registration_analysis', view='students') }}">
+    <span>Students analyzed</span><strong>{{ analysis.student_count }}</strong><small>View student details</small>
+  </a>
+  {% for card in issue_cards %}
+  <a class="stat-card stat-card-link" href="{{ url_for('registration_analysis', issue=card.category) }}">
+    <span>{{ card.category }}</span><strong>{{ card.students }}</strong>
+    <small>{{ card.findings }} finding{% if card.findings != 1 %}s{% endif %} · view students</small>
+  </a>
+  {% endfor %}
+</div>
+<p class="result-count">{{ analysis.registration_row_count }} registration component rows analyzed. PE2/PE3 courses are checked against the student's specialization; sections are checked against the PE1 cluster and 3-2 catalog availability. Required load uses CR and CH from the course catalog. Registered credits count catalog-matched courses; registered hours sum L+T+P+S for registered components. HTE, HTR, and HTI students are excluded.</p>
+<form class="filter-form panel" method="get">
+  {% if show_students or show_counsellors %}<input type="hidden" name="view" value="{{ 'counsellors' if show_counsellors else 'students' }}">{% endif %}
+  <label>Search<input name="q" value="{{ query }}" placeholder="{% if show_counsellors %}Counsellor name{% else %}Roll number, student, course, or finding{% endif %}"></label>
+  {% if not show_students and not show_counsellors %}<label>Finding type<select name="issue">
+    <option value="">All finding types</option>
+    {% for item in issue_types %}<option value="{{ item }}" {% if issue_type == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select></label>{% endif %}
+  <button class="button primary" type="submit">Apply</button>
+  <a class="button secondary" href="{{ url_for('registration_analysis', view='counsellors' if show_counsellors else ('students' if show_students else None)) }}">Clear</a>
+</form>
+{% if show_counsellors %}
+<div class="section-heading"><h2>Counsellor-wise registration counts</h2><span class="count">{{ counsellor_rows|length }}</span></div>
+<div class="stats">
+  <div class="stat-card"><span>Registered students</span><strong>{{ counsellor_totals.registered }}</strong></div>
+  <div class="stat-card"><span>Pending students</span><strong>{{ counsellor_totals.pending }}</strong></div>
+  <div class="stat-card"><span>All students</span><strong>{{ counsellor_totals.total }}</strong></div>
+  <div class="stat-card"><span>Regular students</span><strong>{{ counsellor_totals.regular }}</strong></div>
+  <div class="stat-card"><span>HTE students</span><strong>{{ counsellor_totals.hte }}</strong></div>
+  <div class="stat-card"><span>HTR students</span><strong>{{ counsellor_totals.htr }}</strong></div>
+  <div class="stat-card"><span>HTI students</span><strong>{{ counsellor_totals.hti }}</strong></div>
+</div>
+{% if counsellor_rows %}
+<div class="table-wrap"><table class="analysis-table"><thead><tr>
+  <th>Counsellor</th><th>Registered</th><th>Pending</th><th>All students</th>
+  <th>Regular</th><th>HTE</th><th>HTR</th><th>HTI</th>
+</tr></thead><tbody>
+{% for counsellor in counsellor_rows %}<tr>
+  <td>{{ counsellor.name }}</td><td>{{ counsellor.registered }}</td>
+  <td>{{ counsellor.pending }}</td><td>{{ counsellor.total }}</td>
+  <td>{{ counsellor.regular }}</td><td>{{ counsellor.hte }}</td>
+  <td>{{ counsellor.htr }}</td><td>{{ counsellor.hti }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state">No counsellors match this search.</div>{% endif %}
+{% elif show_students %}
+<div class="section-heading"><h2>Analyzed students</h2><span class="count">{{ students|length }}</span></div>
+{% if students %}
+<div class="table-wrap"><table class="analysis-table"><thead><tr>
+  <th>Registration no.</th><th>Student</th><th>Specialization</th><th>Cluster</th>
+  <th>Registered courses</th><th>Required CR / CH</th><th>Registered CR / L+T+P+S</th>
+  <th>Difference CR / hours</th><th>Findings</th>
+</tr></thead><tbody>
+{% for student in students %}<tr>
+  <td class="mono">{{ student.reg_no }}</td><td>{{ student.name }}</td>
+  <td>{{ student.specialization }}</td><td>{{ student.cluster }}</td>
+  <td>{{ student.registered_course_count }}</td>
+  <td>{{ student.course_load.display.required_credits }} / {{ student.course_load.display.required_hours }}</td>
+  <td>{{ student.course_load.display.registered_credits }} / {{ student.course_load.display.registered_hours }}</td>
+  <td>{{ student.course_load.display.credit_variance }} / {{ student.course_load.display.hour_variance }}</td>
+  <td class="student-issue-links">
+    {% if student.finding_counts %}
+      {% for category, count in student.finding_counts.items() %}
+      <a href="{{ url_for('registration_analysis', issue=category, q=student.reg_no) }}">{{ category }} · {{ count }}</a>
+      {% endfor %}
+    {% else %}<span class="muted">No findings</span>{% endif %}
+  </td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state">No analyzed students match this search.</div>{% endif %}
+{% else %}
+<div class="section-heading"><h2>Findings</h2><span class="count">{{ findings|length }} · {{ findings|map(attribute='reg_no')|unique|list|length }} students</span></div>
+{% if findings %}
+<div class="table-wrap"><table class="analysis-table"><thead><tr>
+  <th>Registration no.</th><th>Student</th><th>Finding</th><th>Course</th><th>Bucket / component</th><th>Cluster</th><th>Details</th>
+</tr></thead><tbody>
+{% for finding in findings %}<tr>
+  <td class="mono">{{ finding.reg_no }}</td><td>{{ finding.name }}</td>
+  <td><span class="chip{% if finding.category == 'Needs review' %} subdued{% endif %}">{{ finding.category }}</span></td>
+  <td class="mono">{{ finding.course_code }}</td><td>{{ finding.bucket }}{% if finding.component != '—' %} · {{ finding.component }}{% endif %}</td>
+  <td>{{ finding.cluster }}</td><td class="analysis-details">{{ finding.details }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty-state">{% if analysis.findings %}No findings match these filters.{% elif analysis.registration_row_count %}No selection issues were detected for this cohort.{% else %}No matching registration data is available yet.{% endif %}</div>
+{% endif %}
+{% endif %}
+{% endblock %}

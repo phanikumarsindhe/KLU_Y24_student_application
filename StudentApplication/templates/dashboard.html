@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">COMPUTER SCIENCE &amp; INFORMATION TECHNOLOGY</p><h1>Student overview</h1>
+    <p class="muted">Y24 student records and academic lists</p></div>
+  <a class="button primary" href="{{ url_for('students') }}">Find a student</a>
+</div>
+<section class="stats">
+  <a class="stat-card" href="{{ url_for('students') }}"><span>Total students</span><strong>{{ counts.students }}</strong></a>
+  <a class="stat-card" href="{{ url_for('placement', track='HTE') }}"><span>HTE</span><strong>{{ counts.hte }}</strong></a>
+  <a class="stat-card" href="{{ url_for('placement', track='HTR') }}"><span>HTR</span><strong>{{ counts.htr }}</strong></a>
+  <a class="stat-card" href="{{ url_for('placement', track='HTI') }}"><span>HTI</span><strong>{{ counts.hti }}</strong></a>
+  <a class="stat-card" href="{{ url_for('students', status='active') }}"><span>Currently available</span><strong>{{ counts.available }}</strong></a>
+  <a class="stat-card" href="{{ url_for('employment', mode='CRT') }}"><span>CRT</span><strong>{{ counts.crt }}</strong></a>
+  <a class="stat-card" href="{{ url_for('employment', mode='NON CRT') }}"><span>Non-CRT</span><strong>{{ counts.non_crt }}</strong></a>
+  <a class="stat-card" href="{{ url_for('backlogs', category='backlog') }}"><span>Backlog records</span><strong>{{ counts.backlogs }}</strong></a>
+</section>
+<section class="panel">
+  <h2>Search across student records</h2>
+  <p class="muted">Search by student name or registration number to open the complete record, including placement category, counsellor, pending lists and backlog history.</p>
+  <form action="{{ url_for('students') }}" class="search-form">
+    <input name="q" placeholder="Name or registration number" aria-label="Name or registration number" required>
+    <button class="button primary" type="submit">Search</button>
+  </form>
+</section>
+{% endblock %}

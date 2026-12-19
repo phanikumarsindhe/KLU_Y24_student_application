@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">LOCAL STUDENT DATA</p><h1>{{ title }}</h1>
+<p class="muted">Search records by roll number or any value in the workbook. Use column headers to sort.</p></div>
+<a class="button secondary" href="{{ url_for('local_data') }}">Local data sync</a></div>
+<form class="filter-form panel" method="get">
+  <label>Roll number or keyword<input name="q" value="{{ query }}" placeholder="Enter roll number or search term"></label>
+  {% if endpoint == 'registered_courses' %}
+  <label>Academic year<select name="academic_year">
+    <option value="">All academic years</option>
+    {% for option in filter_options.academic_year %}<option value="{{ option }}" {% if course_filters.academic_year == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+  </select></label>
+  <label>Year of study<select name="study_year">
+    <option value="">All study years</option>
+    {% for option in filter_options.study_year %}<option value="{{ option }}" {% if course_filters.study_year == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+  </select></label>
+  <label>Semester<select name="semester">
+    <option value="">All semesters</option>
+    {% for option in filter_options.semester %}<option value="{{ option }}" {% if course_filters.semester == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+  </select></label>
+  {% endif %}
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <button class="button primary" type="submit">Search</button>
+</form>
+<p class="result-count">{{ records|length }} record{% if records|length != 1 %}s{% endif %}{% if records|length == 500 %} · showing the first 500{% endif %}</p>
+{% if columns and records %}<div class="table-wrap {% if endpoint == 'registered_courses' %}registered-course-table-wrap{% endif %}"><table{% if endpoint == 'registered_courses' %} class="registered-course-table"{% endif %}><thead><tr>
+  {% for column in columns %}
+  <th><a href="{{ sort_link(endpoint, column, sort, direction, q=query, **course_filters) }}">{{ column }} ↕</a></th>
+  {% endfor %}
+</tr></thead><tbody>
+{% for record in records %}<tr>{% for column in columns %}
+  <td>{% if column == registration_column and record.has_profile %}<a class="student-link" href="{{ url_for('student_detail', reg_no=record.reg_no) }}">{{ record.data[column] or record.reg_no }}</a>
+  {% else %}{{ record.data[column] or '—' }}{% endif %}</td>
+{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+{% elif not columns %}<div class="empty-state">No imported workbook data yet. Sync the local data files.</div>
+{% else %}<div class="empty-state">No records match that search.</div>{% endif %}
+{% endblock %}

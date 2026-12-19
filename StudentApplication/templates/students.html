@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STUDENT DIRECTORY</p><h1>Find a student</h1>
+<p class="muted">Search Y24 CSIT student records, excluding HTE/HTR/HTI placements and students marked Left, Expired, or Drop Out.</p></div></div>
+<form class="filter-form panel" method="get">
+  <label>Search<input name="q" value="{{ query }}" placeholder="Name or registration number"></label>
+  <label>Mode<select name="mode"><option value="">All modes</option>{% for item in modes %}<option value="{{ item.mode }}" {% if mode == item.mode %}selected{% endif %}>{{ item.mode }}</option>{% endfor %}</select></label>
+  <label>Gender<select name="gender"><option value="">All genders</option>{% for item in genders %}<option value="{{ item.gender }}" {% if gender == item.gender %}selected{% endif %}>{{ item.gender }}</option>{% endfor %}</select></label>
+  <label>Status<select name="status"><option value="">All listed statuses</option><option value="active" {% if status == 'active' %}selected{% endif %}>Currently available</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Other inactive</option></select></label>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <button class="button primary" type="submit">Apply filters</button>
+  <a class="button secondary" href="{{ url_for('students') }}">Clear</a>
+</form>
+  <p class="result-count">{{ students|length }} record{% if students|length != 1 %}s{% endif %}{% if students|length == 500 %} · showing the first 500{% endif %}</p>
+  {% if students %}
+  <div class="table-wrap"><table><thead><tr>
+    <th><a href="{{ sort_link('students', 'reg_no', sort, direction, q=query, mode=mode, gender=gender, status=status) }}">Registration no. ↕</a></th>
+    <th><a href="{{ sort_link('students', 'name', sort, direction, q=query, mode=mode, gender=gender, status=status) }}">Student ↕</a></th>
+    <th><a href="{{ sort_link('students', 'mode', sort, direction, q=query, mode=mode, gender=gender, status=status) }}">Mode ↕</a></th>
+    <th><a href="{{ sort_link('students', 'cgpa', sort, direction, q=query, mode=mode, gender=gender, status=status) }}">CGPA ↕</a></th>
+    <th>Counsellor</th><th></th></tr></thead>
+    <tbody>{% for s in students %}<tr>
+      <td class="mono">{{ s.reg_no }}</td><td><a class="student-link" href="{{ url_for('student_detail', reg_no=s.reg_no) }}">{{ s.name }}</a></td>
+      <td>{{ s.mode or '—' }}</td><td>{{ s.cgpa or '—' }}</td><td>{{ s.counsellor_name or '—' }}</td>
+      <td><a class="text-link" href="{{ url_for('student_detail', reg_no=s.reg_no) }}">View →</a></td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state">No students match these filters. Adjust the filters and try again.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}HTE · HTR · HTI{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STUDENT CATEGORIES</p><h1>HTE · HTR · HTI</h1><p class="muted">Lists from the HTE, HTR and HTI worksheet.</p></div></div>
+<div class="filter-tabs">
+  <a class="{% if not track %}active{% endif %}" href="{{ url_for('placement') }}">Choose category</a>
+  {% for item in ['HTE', 'HTR', 'HTI'] %}<a class="{% if track == item %}active{% endif %}" href="{{ url_for('placement', track=item) }}">{{ item }}</a>{% endfor %}
+</div>
+{% if track %}<form class="filter-form panel" method="get">
+  <input type="hidden" name="track" value="{{ track }}">
+  <label>Search<input name="q" value="{{ query }}" placeholder="Name or registration number"></label>
+  <label>Mode<select name="mode"><option value="">All modes</option>{% for item in modes %}<option value="{{ item.mode }}" {% if mode == item.mode %}selected{% endif %}>{{ item.mode }}</option>{% endfor %}</select></label>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <button class="button primary" type="submit">Apply filters</button>
+</form>
+<div class="section-heading"><h2>{{ track }} students</h2><span class="count">{{ students|length }}</span></div>
+{% if students %}<div class="table-wrap"><table><thead><tr>
+<th><a href="{{ sort_link('placement', 'reg_no', sort, direction, track=track, q=query, mode=mode) }}">Registration no. ↕</a></th>
+<th><a href="{{ sort_link('placement', 'name', sort, direction, track=track, q=query, mode=mode) }}">Student ↕</a></th>
+<th><a href="{{ sort_link('placement', 'mode', sort, direction, track=track, q=query, mode=mode) }}">Mode ↕</a></th>
+<th><a href="{{ sort_link('placement', 'cgpa', sort, direction, track=track, q=query, mode=mode) }}">CGPA ↕</a></th></tr></thead><tbody>
+{% for s in students %}<tr><td class="mono">{{ s.reg_no }}</td><td><a class="student-link" href="{{ url_for('student_detail', reg_no=s.reg_no) }}">{{ s.name }}</a></td><td>{{ s.mode or '—' }}</td><td>{{ s.cgpa or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state">No students listed in this category.</div>{% endif %}
+{% else %}<div class="empty-state">Select HTE, HTR or HTI to view its student list.</div>{% endif %}
+{% endblock %}

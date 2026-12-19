@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Cluster-wise students{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">2026–2027 · THIRD YEAR</p><h1>Cluster-wise students</h1>
+<p class="muted">Student cluster assignments and course sections from the cluster-wise reference workbook.</p></div></div>
+<form class="filter-form panel" method="get">
+  <label>Roll number<input name="roll_no" value="{{ query }}" placeholder="Enter a registration number"></label>
+  <label>Cluster<select name="cluster">
+    <option value="">All clusters · {{ students|length }}</option>
+    {% for item in ('Cluster 1', 'Cluster 2') %}<option value="{{ item }}" {% if cluster_filter == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select></label>
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+  <button class="button primary" type="submit">Apply</button>
+  <a class="button secondary" href="{{ url_for('cluster_students') }}">Clear</a>
+</form>
+<div class="section-heading"><h2>{{ cluster_filter or 'All clusters' }}</h2><span class="count">{{ students|length }} student assignments</span></div>
+{% if students %}
+<div class="table-wrap"><table><thead><tr>
+  <th><a href="{{ sort_link('cluster_students', 'reg_no', sort, direction, roll_no=query, cluster=cluster_filter) }}">Registration no. ↕</a></th>
+  <th><a href="{{ sort_link('cluster_students', 'name', sort, direction, roll_no=query, cluster=cluster_filter) }}">Student ↕</a></th>
+  <th><a href="{{ sort_link('cluster_students', 'cluster', sort, direction, roll_no=query, cluster=cluster_filter) }}">Cluster ↕</a></th>
+  <th><a href="{{ sort_link('cluster_students', 'course_count', sort, direction, roll_no=query, cluster=cluster_filter) }}">Courses (count) ↕</a></th>
+</tr></thead><tbody>
+{% for student in students %}<tr>
+  <td class="mono">{% if student.has_profile %}<a class="student-link" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">{{ student.reg_no }}</a>{% else %}{{ student.reg_no }}{% endif %}</td>
+  <td>{% if student.has_profile %}<a class="student-link" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">{{ student.name or '—' }}</a>{% else %}{{ student.name or '—' }}{% endif %}</td>
+  <td><span class="chip">{{ student.cluster }}</span></td>
+  <td><details><summary>{{ student.courses|length }} course{% if student.courses|length != 1 %}s{% endif %}</summary>
+    <ul>{% for course in student.courses %}
+      <li><strong>{{ course.code }}</strong> · {{ course.name or '—' }}
+        {% if course.components %}<span class="muted">({{ course.components }})</span>{% endif %}
+        {% if course.bucket or course.nature %}<span class="muted"> · {{ course.bucket }} {{ course.nature }}</span>{% endif %}
+        {% if course.sections %}<span> — Sections: {{ course.sections }}</span>{% endif %}
+        {% if course.academic_year or course.semester %}<span class="muted"> · {{ course.academic_year }} {{ course.semester }}</span>{% endif %}
+      </li>
+    {% endfor %}</ul>
+  </details></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state">No cluster student records match this filter. Sync local data files to refresh.</div>{% endif %}
+{% endblock %}

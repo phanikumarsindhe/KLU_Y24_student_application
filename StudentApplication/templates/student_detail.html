@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('students') }}">← Student search</a>
+<div class="page-heading profile-heading">
+  <div><p class="eyebrow">STUDENT PROFILE · {{ student.reg_no }}</p><h1>{{ student.name }}</h1>
+    <p class="muted">{{ student.mode or 'Mode not listed' }}{% if student.cgpa %} · CGPA {{ student.cgpa }}{% endif %}</p></div>
+  <div class="profile-actions"><span class="badge">{{ student.reg_no }}</span>
+  <a class="button secondary" href="{{ url_for('edit_student', reg_no=student.reg_no) }}">Edit details</a></div>
+</div>
+<section class="panel">
+  <h2>Student details</h2>
+  <dl class="detail-grid">
+    <div><dt>Serial no.</dt><dd>{{ student.serial or '—' }}</dd></div><div><dt>Registration no.</dt><dd>{{ student.reg_no }}</dd></div>
+    <div><dt>Cluster</dt><dd>{% if student_cluster %}<span class="chip">{{ student_cluster }}</span>{% else %}—{% endif %}</dd></div>
+    <div><dt>Gender</dt><dd>{{ student.gender or '—' }}</dd></div>
+    <div><dt>Category</dt><dd>{{ student.category or '—' }}</dd></div><div><dt>Domicile</dt><dd>{{ student.domicile or '—' }}</dd></div>
+    <div><dt>Nationality</dt><dd>{{ student.nationality or '—' }}</dd></div><div><dt>Residence</dt><dd>{{ student.residence or '—' }}</dd></div>
+    <div><dt>CGPA</dt><dd>{{ student.cgpa or '—' }}</dd></div><div><dt>Backlog count</dt><dd>{{ student.backlog_count or '—' }}</dd></div>
+    <div><dt>Student status</dt><dd>{{ student.student_status or 'Active' }}</dd></div><div><dt>Status reason</dt><dd>{{ student.status_reason or '—' }}</dd></div>
+    <div><dt>Student mobile</dt><dd>{{ student.student_mobile or '—' }}</dd></div><div><dt>Aadhaar</dt><dd>{{ student.aadhaar or '—' }}</dd></div>
+    <div><dt>Father / guardian</dt><dd>{{ student.father_name or '—' }}</dd></div><div><dt>Parent contact</dt><dd>{{ student.parent_contact or '—' }}</dd></div>
+  </dl>
+</section>
+<section class="panel">
+  <div class="section-heading"><h2>Registered courses</h2><span class="count">{{ registered_courses.records|length }}</span></div>
+  {% if registered_courses.columns %}<form class="filter-form" method="get">
+    <label>Filter courses<input name="course_q" value="{{ registered_courses.query }}" placeholder="Course code or name"></label>
+    <input type="hidden" name="course_sort" value="{{ registered_courses.sort }}"><input type="hidden" name="course_direction" value="{{ registered_courses.direction }}">
+    <button class="button primary" type="submit">Apply</button>
+  </form>{% endif %}
+  {% if registered_courses.records %}
+  <div class="table-wrap registered-course-table-wrap"><table class="registered-course-table"><thead><tr>{% for column in registered_courses.columns %}
+    <th><a href="{{ sort_link('student_detail', column, registered_courses.sort, registered_courses.direction, sort_param='course_sort', direction_param='course_direction', reg_no=student.reg_no, course_q=registered_courses.query) }}">{{ column }} ↕</a></th>
+  {% endfor %}</tr></thead><tbody>
+  {% for record in registered_courses.records %}<tr>{% for column in registered_courses.columns %}<td>{{ record[column] or '—' }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted">No registered-course rows found for this roll number. Sync local data files to refresh.</p>{% endif %}
+</section>
+<section class="panel">
+  <div class="section-heading"><h2>Specializations</h2><span class="count">{{ specializations.records|length }}</span></div>
+  {% if specializations.columns %}<form class="filter-form" method="get">
+    <label>Filter specializations<input name="specialization_q" value="{{ specializations.query }}" placeholder="Specialization or keyword"></label>
+    <input type="hidden" name="specialization_sort" value="{{ specializations.sort }}"><input type="hidden" name="specialization_direction" value="{{ specializations.direction }}">
+    <button class="button primary" type="submit">Apply</button>
+  </form>{% endif %}
+  {% if specializations.records %}
+  <div class="table-wrap"><table><thead><tr>{% for column in specializations.columns %}
+    <th><a href="{{ sort_link('student_detail', column, specializations.sort, specializations.direction, sort_param='specialization_sort', direction_param='specialization_direction', reg_no=student.reg_no, specialization_q=specializations.query) }}">{{ column }} ↕</a></th>
+  {% endfor %}</tr></thead><tbody>
+  {% for record in specializations.records %}<tr>{% for column in specializations.columns %}<td>{{ record[column] or '—' }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted">No specialization rows found for this roll number. Sync local data files to refresh.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>Counsellor</h2>
+  {% if student.counsellor_name %}<div class="detail-grid compact">
+    <div><dt>Name</dt><dd>{{ student.counsellor_name }}</dd></div><div><dt>Employee no.</dt><dd>{{ student.counsellor_emp_no or '—' }}</dd></div>
+    <div><dt>Contact</dt><dd>{{ student.counsellor_contact or '—' }}</dd></div>
+  </div>{% else %}<p class="muted">No counsellor recorded.</p>{% endif %}
+</section>
+<section class="panel">
+  <h2>Placement &amp; course lists</h2>
+  <div class="chips">{% if student.mode %}<span class="chip">{{ student.mode }}</span>{% endif %}
+  {% if is_honors %}<span class="chip">Honors</span>{% endif %}
+  {% for track in tracks %}<span class="chip">{{ track.track }}</span>{% endfor %}
+  {% for item in pending %}<span class="chip subdued">{{ item.list_type|replace(' lsit','')|title }}</span>{% endfor %}
+  {% if not student.mode and not tracks and not pending %}<span class="muted">No matching category/list records.</span>{% endif %}</div>
+</section>
+<section class="panel">
+  <div class="section-heading"><h2>Backlog &amp; detained records</h2><span class="count">{{ backlogs|length }}</span></div>
+  <form class="filter-form" method="get">
+    <label>Filter records<input name="backlog_q" value="{{ backlog_query }}" placeholder="Course, status, semester, or year"></label>
+    <input type="hidden" name="sort" value="{{ backlog_sort }}"><input type="hidden" name="direction" value="{{ backlog_direction }}">
+    <button class="button primary" type="submit">Apply</button>
+  </form>
+  {% if backlogs %}<div class="table-wrap"><table><thead><tr>
+  <th><a href="{{ sort_link('student_detail', 'course', backlog_sort, backlog_direction, reg_no=student.reg_no, backlog_q=backlog_query) }}">Course ↕</a></th>
+  <th><a href="{{ sort_link('student_detail', 'status', backlog_sort, backlog_direction, reg_no=student.reg_no, backlog_q=backlog_query) }}">Status ↕</a></th>
+  <th>Category</th><th><a href="{{ sort_link('student_detail', 'year', backlog_sort, backlog_direction, reg_no=student.reg_no, backlog_q=backlog_query) }}">Academic year ↕</a></th>
+  <th><a href="{{ sort_link('student_detail', 'semester', backlog_sort, backlog_direction, reg_no=student.reg_no, backlog_q=backlog_query) }}">Semester ↕</a></th>
+  <th><a href="{{ sort_link('student_detail', 'attempt', backlog_sort, backlog_direction, reg_no=student.reg_no, backlog_q=backlog_query) }}">Attempt ↕</a></th>
+  <th>Parent communication</th><th>Remarks</th></tr></thead>
+  <tbody>{% for record in backlogs %}<tr><td class="mono">{{ record.course_code or '—' }}</td><td>{{ record.grade_status or '—' }}</td><td>{{ record.backlog_category or '—' }}</td><td>{{ record.academic_year or '—' }}</td><td>{{ record.semester or '—' }}</td><td>{{ record.attempt or '—' }}</td><td>{{ record.parent_communication or '—' }}</td><td>{{ record.remarks or '—' }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">No backlog or detained records found.</p>{% endif %}
+</section>
+{% endblock %}

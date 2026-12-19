@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Backlogs &amp; detained{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ACADEMIC RECORDS</p><h1>Backlogs &amp; detained</h1><p class="muted">Course-level entries from the backlog and detention worksheet.</p></div></div>
+<div class="filter-tabs"><a class="{% if not category %}active{% endif %}" href="{{ url_for('backlogs') }}">Choose list</a>
+<a class="{% if category == 'backlog' %}active{% endif %}" href="{{ url_for('backlogs', category='backlog') }}">Backlogs</a>
+<a class="{% if category == 'detained' %}active{% endif %}" href="{{ url_for('backlogs', category='detained') }}">Detained</a></div>
+{% if category %}<form class="filter-form panel" method="get">
+<input type="hidden" name="category" value="{{ category }}"><label>Search<input name="q" value="{{ query }}" placeholder="Student, roll number, or course"></label>
+<label>Academic year<select name="academic_year"><option value="">All years</option>{% for item in years %}<option value="{{ item.academic_year }}" {% if academic_year == item.academic_year %}selected{% endif %}>{{ item.academic_year }}</option>{% endfor %}</select></label>
+<label>Status<select name="status"><option value="">All statuses</option>{% for item in statuses %}<option value="{{ item.grade_status }}" {% if status == item.grade_status %}selected{% endif %}>{{ item.grade_status }}</option>{% endfor %}</select></label>
+<input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="direction" value="{{ direction }}">
+<button class="button primary" type="submit">Apply filters</button></form>
+<div class="section-heading"><h2>{{ category|title }} students</h2><span class="count">{{ records|length }}</span></div>
+{% if records %}<div class="table-wrap"><table><thead><tr>
+<th><a href="{{ sort_link('backlogs', 'reg_no', sort, direction, category=category, q=query, academic_year=academic_year, status=status) }}">Registration no. ↕</a></th>
+<th><a href="{{ sort_link('backlogs', 'student', sort, direction, category=category, q=query, academic_year=academic_year, status=status) }}">Student ↕</a></th>
+<th><a href="{{ sort_link('backlogs', 'course', sort, direction, category=category, q=query, academic_year=academic_year, status=status) }}">Courses ↕</a></th>
+<th><a href="{{ sort_link('backlogs', 'status', sort, direction, category=category, q=query, academic_year=academic_year, status=status) }}">Statuses ↕</a></th>
+<th>Course count</th><th><a href="{{ sort_link('backlogs', 'year', sort, direction, category=category, q=query, academic_year=academic_year, status=status) }}">Year ↕</a></th>
+<th>Semester</th><th>Attempt</th><th>Parent communication</th></tr></thead><tbody>
+{% for r in records %}<tr><td class="mono"><a class="student-link" href="{{ url_for('student_detail', reg_no=r.reg_no) }}">{{ r.reg_no }}</a></td><td><a class="student-link" href="{{ url_for('student_detail', reg_no=r.reg_no) }}">{{ r.profile_name or r.student_name or '—' }}</a></td><td class="mono">{{ r.courses or '—' }}</td><td>{{ r.statuses or '—' }}</td><td>{{ r.course_count }}</td><td>{{ r.years or '—' }}</td><td>{{ r.semesters or '—' }}</td><td>{{ r.attempts or '—' }}</td><td>{{ r.parent_communication or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state">No {{ category }} records found.</div>{% endif %}
+{% else %}<div class="empty-state">Choose Backlogs or Detained to view course records.</div>{% endif %}
+{% endblock %}

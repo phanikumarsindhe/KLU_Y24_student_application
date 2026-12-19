@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ student.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">← Student profile</a>
+<div class="page-heading"><div><p class="eyebrow">ADMIN EDIT</p><h1>Edit student details</h1>
+<p class="muted">Registration number: {{ student.reg_no }} · Edits are saved as portal overrides and persist after local data sync. The source workbook is unchanged.</p></div></div>
+<form class="panel edit-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for field in fields %}
+  {% if field == 'student_status' %}
+  <label>Status
+    <select name="student_status">
+      <option value="">Not set</option>
+      {% for value in ('Active', 'Died', 'Transferred', 'Other') %}
+      <option value="{{ value }}" {% if student.student_status == value %}selected{% endif %}>{{ value }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% elif field == 'status_reason' %}
+  <label>Inactive reason / notes
+    <input name="status_reason" value="{{ student.status_reason or '' }}" placeholder="Example: died, transferred">
+  </label>
+  {% else %}
+  <label>{{ field|replace('_', ' ')|title }}{% if field == 'name' %} <span class="required">Required</span>{% endif %}
+    <input name="{{ field }}" value="{{ student[field] or '' }}" {% if field == 'name' %}required{% endif %}>
+  </label>
+  {% endif %}
+  {% endfor %}
+  <div class="form-actions"><button class="button primary" type="submit">Save changes</button>
+    <a class="button secondary" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">Cancel</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Counsellors{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STUDENT SUPPORT</p><h1>Counsellors</h1><p class="muted">Counsellor contacts and assigned student rosters from the Y24 master data.</p></div></div>
+<form class="search-form panel search-panel" method="get">
+  <input name="q" value="{{ query }}" placeholder="Counsellor name or employee number" aria-label="Counsellor name or employee number">
+  <button class="button primary" type="submit">Search</button>
+</form>
+{% if counsellors %}<div class="table-wrap"><table><thead><tr>
+<th><a href="{{ sort_link('counsellors', 'emp_no', sort, direction, q=query) }}">Employee no. ↕</a></th>
+<th><a href="{{ sort_link('counsellors', 'name', sort, direction, q=query) }}">Counsellor ↕</a></th><th>Contact</th>
+<th><a href="{{ sort_link('counsellors', 'students', sort, direction, q=query) }}">Students ↕</a></th><th></th></tr></thead><tbody>
+{% for c in counsellors %}<tr><td class="mono">{{ c.counsellor_emp_no or '—' }}</td><td>{{ c.counsellor_name }}</td><td>{{ c.counsellor_contact or '—' }}</td><td>{{ c.student_count }}</td><td><a class="text-link" href="{{ url_for('counsellors', q=query, key=c.identity) }}">View roster →</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state">No counsellors matched that search.</div>{% endif %}
+{% if selected %}<section class="panel roster"><div class="section-heading"><h2>Assigned student roster</h2><span class="count">{{ roster|length }}</span></div>
+<form class="filter-form" method="get">
+  <input type="hidden" name="key" value="{{ selected }}"><input type="hidden" name="q" value="{{ query }}">
+  <label>Filter roster<input name="roster_q" value="{{ roster_query }}" placeholder="Name, roll number, or mode"></label>
+  <input type="hidden" name="sort" value="{{ roster_sort }}"><input type="hidden" name="direction" value="{{ roster_direction }}">
+  <button class="button primary" type="submit">Apply</button>
+</form>
+{% if roster %}<div class="table-wrap"><table><thead><tr>
+<th><a href="{{ sort_link('counsellors', 'reg_no', roster_sort, roster_direction, sort_param='roster_sort', direction_param='roster_direction', key=selected, q=query, roster_q=roster_query) }}">Registration no. ↕</a></th>
+<th><a href="{{ sort_link('counsellors', 'name', roster_sort, roster_direction, sort_param='roster_sort', direction_param='roster_direction', key=selected, q=query, roster_q=roster_query) }}">Student ↕</a></th>
+<th><a href="{{ sort_link('counsellors', 'mode', roster_sort, roster_direction, sort_param='roster_sort', direction_param='roster_direction', key=selected, q=query, roster_q=roster_query) }}">Mode ↕</a></th>
+<th><a href="{{ sort_link('counsellors', 'cgpa', roster_sort, roster_direction, sort_param='roster_sort', direction_param='roster_direction', key=selected, q=query, roster_q=roster_query) }}">CGPA ↕</a></th></tr></thead><tbody>
+{% for s in roster %}<tr><td class="mono">{{ s.reg_no }}</td><td><a class="student-link" href="{{ url_for('student_detail', reg_no=s.reg_no) }}">{{ s.name }}</a></td><td>{{ s.mode or '—' }}</td><td>{{ s.cgpa or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No assigned students found.</p>{% endif %}</section>{% endif %}
+{% endblock %}

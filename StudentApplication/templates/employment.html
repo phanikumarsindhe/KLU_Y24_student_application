@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}CRT · Non-CRT students{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">EMPLOYABILITY LIST</p><h1>CRT &amp; Non-CRT students</h1><p class="muted">Classifications come from the “CRT &amp; NON CRT LIST” sheet in the master workbook. Students in the master roster without a CRT entry are categorized as Non-CRT. Cluster is resolved from the student's PE1 assignment where available.</p></div></div>
+<div class="stats">
+  <a class="stat-card stat-card-link" href="{{ url_for('employment') }}"><span>All master-list students</span><strong>{{ total_students }}</strong></a>
+  <a class="stat-card stat-card-link" href="{{ url_for('employment', category='CRT') }}"><span>CRT</span><strong>{{ total_crt }}</strong></a>
+  <a class="stat-card stat-card-link" href="{{ url_for('employment', category='NON CRT') }}"><span>Non-CRT</span><strong>{{ total_non_crt }}</strong></a>
+</div>
+<form class="filter-form panel" method="get">
+  <label>Category<select name="category">
+    <option value="" {% if not mode %}selected{% endif %}>All categories</option>
+    <option value="CRT" {% if mode == 'CRT' %}selected{% endif %}>CRT</option>
+    <option value="NON CRT" {% if mode == 'NON CRT' %}selected{% endif %}>Non-CRT</option>
+  </select></label>
+  <label>Search<input name="q" value="{{ query }}" placeholder="Student name or roll number"></label>
+  <button class="button primary" type="submit">Apply filters</button>
+  <a class="button secondary" href="{{ url_for('employment') }}">Clear</a>
+</form>
+<div class="section-heading"><h2>{{ mode if mode else 'All' }} students</h2><span class="count">{{ students|length }}</span></div>
+{% if students %}<div class="table-wrap"><table><thead><tr>
+  <th>S.No</th><th>Student Roll number</th><th>Name</th><th>Category (CRT/NONCRT)</th><th>Cluster</th>
+</tr></thead><tbody>
+{% for s in students %}<tr>
+  <td>{{ s.serial }}</td>
+  <td class="mono"><a class="student-link" href="{{ url_for('student_detail', reg_no=s.reg_no) }}">{{ s.reg_no }}</a></td>
+  <td>{{ s.name }}</td><td>{{ s.category }}</td><td>{{ s.cluster }}</td>
+</tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty-state">No master-list students match these filters.</div>{% endif %}
+{% endblock %}

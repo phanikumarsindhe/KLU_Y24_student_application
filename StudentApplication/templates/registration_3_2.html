@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}3-2 course registration{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">ACADEMIC YEAR 2026–2027 · THIRD YEAR EVEN SEMESTER</p><h1>3-2 course registration</h1>
+<p class="muted">View required courses for a student, specialization, or all students assigned to a counsellor. C0, C3 and C5 are common; C1 and C2 follow specialization; C6 includes HIC for HTI students and Honors courses for Honors students.</p></div>
+<div class="page-actions">
+  <a class="button secondary" href="{{ url_for('registration_3_2', view='registration-status') }}">
+    <svg class="button-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 3h2v2H2zM6 3h8v2H6zM2 7h2v2H2zM6 7h8v2H6zM2 11h2v2H2zM6 11h8v2H6z"></path>
+    </svg>
+    Registered / Not registered list
+  </a>
+  <a class="button secondary" href="{{ url_for('registration_analysis') }}">Registration analysis</a>
+  <a class="button secondary" href="{{ url_for('registration_deviations') }}">Deviation report</a>
+</div></div>
+{% if show_registration_status %}
+<div class="section-heading"><h2>Student registration status</h2></div>
+<div class="filter-tabs registration-status-tabs">
+  <a class="{% if selected_registration_status == 'registered' %}active{% endif %}"
+     href="{{ url_for('registration_3_2', view='registration-status', registration_status='registered', status_q=registration_status_query) }}">
+    ✓ Registered <span>{{ registration_status_counts.registered }}</span>
+  </a>
+  <a class="{% if selected_registration_status == 'pending' %}active{% endif %}"
+     href="{{ url_for('registration_3_2', view='registration-status', registration_status='pending', status_q=registration_status_query) }}">
+    ○ Not registered <span>{{ registration_status_counts.pending }}</span>
+  </a>
+</div>
+<form class="filter-form panel" method="get">
+  <input type="hidden" name="view" value="registration-status">
+  <input type="hidden" name="registration_status" value="{{ selected_registration_status }}">
+  <label>Search<input name="status_q" value="{{ registration_status_query }}" placeholder="Student name or roll number"></label>
+  <button class="button primary" type="submit">Search</button>
+  <a class="button secondary" href="{{ url_for('registration_3_2', view='registration-status', registration_status=selected_registration_status) }}">Clear</a>
+</form>
+<div class="section-heading">
+  <h2>{{ 'Registered' if selected_registration_status == 'registered' else 'Not registered' }} students</h2>
+  <span class="count">{{ registration_status_students|length }}</span>
+</div>
+{% if registration_status_students %}
+<div class="table-wrap"><table class="registration-status-table"><thead><tr>
+  <th>S.No</th><th>Student roll number</th><th>Name</th><th>Counsellor name</th><th>Registration status</th>
+</tr></thead><tbody>
+{% for listed_student in registration_status_students %}<tr>
+  <td>{{ listed_student.serial }}</td>
+  <td class="mono">{{ listed_student.reg_no }}</td>
+  <td>{{ listed_student.name }}</td>
+  <td>{{ listed_student.counsellor_name or '—' }}</td>
+  <td>
+    <span class="registration-status {{ 'registered' if listed_student.status == 'registered' else 'pending' }}"
+          data-registration-state="{{ listed_student.status }}" role="status">
+      <span class="registration-status-icon" aria-hidden="true">{{ '✓' if listed_student.status == 'registered' else '○' }}</span>
+      {{ 'Registered' if listed_student.status == 'registered' else 'Not registered' }}
+    </span>
+  </td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state">No {{ 'registered' if selected_registration_status == 'registered' else 'not registered' }} students match this search.</div>{% endif %}
+{% else %}
+<form class="filter-form panel" method="get">
+  <label>Student registration number<input name="reg_no" value="{{ reg_no }}" placeholder="Enter registration number"></label>
+  <label>Or choose specialization<select name="specialization">
+    <option value="">Choose specialization</option>
+    {% for item in specializations %}<option value="{{ item }}" {% if specialization == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select></label>
+  <label>Or choose counsellor<select name="counsellor">
+    <option value="">Choose counsellor</option>
+    {% for item in counsellors %}<option value="{{ item.identity }}" {% if selected_counsellor == item.identity %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+  </select></label>
+  {% if selected_counsellor %}
+  <label>Student cluster<input value="Automatically determined for each student from their PE1 course" readonly></label>
+  {% elif student and student_cluster %}
+  <label>Student cluster<input value="{{ student_cluster }} · determined from PE1 course" readonly></label>
+  <input type="hidden" name="cluster" value="{{ cluster }}">
+  {% else %}
+  <label>Cluster<select name="cluster">
+    <option value="">Choose cluster</option>
+    <option value="1" {% if cluster == '1' %}selected{% endif %}>Cluster 1</option>
+    <option value="2" {% if cluster == '2' %}selected{% endif %}>Cluster 2</option>
+  </select></label>
+  {% endif %}
+  <button class="button primary" type="submit">Get courses</button>
+  <a class="button secondary" href="{{ url_for('registration_3_2') }}">Clear</a>
+</form>
+{% if student and not selected_counsellor %}
+<div class="section-heading"><h2>{{ student.name }} · {{ student.reg_no }}</h2>
+  <span class="registration-status {{ 'registered' if is_registered else 'pending' }}"
+        data-registration-state="{{ 'registered' if is_registered else 'pending' }}"
+        role="status">
+    <span class="registration-status-icon" aria-hidden="true">{{ '✓' if is_registered else '○' }}</span>
+    {{ 'Registered' if is_registered else 'Not registered' }}
+  </span>
+  {% if is_honors %}<span class="chip">Honors</span>{% endif %}
+  {% if is_hti %}<span class="chip">HTI</span>{% endif %}
+  {% if student_cluster %}<span class="chip">{{ student_cluster }}</span>{% endif %}
+</div>
+{% if active_specialization %}<p class="muted">Specialization: {{ active_specialization }}</p>{% endif %}
+{% if student and not student_cluster %}<p class="muted">No unique cluster could be determined from the student's PE1 course. Choose a cluster above to display sections.</p>{% endif %}
+{% elif reg_no and not selected_counsellor %}
+<div class="empty-state">No student found with registration number {{ reg_no }}.</div>
+{% elif specialization and not selected_counsellor %}
+<div class="section-heading"><h2>{{ specialization }} course list</h2></div>
+{% endif %}
+{% if selected_counsellor %}
+<section class="counsellor-report" id="counsellor-course-report">
+<div class="section-heading counsellor-report-heading">
+  <div><p class="eyebrow">ACADEMIC YEAR 2026–2027 · THIRD YEAR EVEN SEMESTER</p>
+    <h2>Counsellor: {{ (counsellors|selectattr('identity', 'equalto', selected_counsellor)|first).name }} · 3-2 registration courses</h2>
+  </div>
+  <div class="report-actions"><span class="count">{{ counsellor_students|length }} students</span>
+    <button class="button primary screen-only" type="button" onclick="window.print()">Print counsellor report</button>
+  </div>
+</div>
+<p class="muted">Each student's sections are based on the cluster of their PE1 course.</p>
+{% if counsellor_students %}
+  {% for assigned in counsellor_students %}
+  <section class="panel student-registration-report">
+    <div class="section-heading"><h2><a class="student-link" href="{{ url_for('student_detail', reg_no=assigned.student.reg_no) }}">{{ assigned.student.name }} · {{ assigned.student.reg_no }}</a></h2>
+      <span class="registration-status {{ 'registered' if assigned.is_registered else 'pending' }}"
+            data-registration-state="{{ 'registered' if assigned.is_registered else 'pending' }}"
+            role="status">
+        <span class="registration-status-icon" aria-hidden="true">{{ '✓' if assigned.is_registered else '○' }}</span>
+        {{ 'Registered' if assigned.is_registered else 'Not registered' }}
+      </span>
+      <span class="count">{{ assigned.courses|length }} courses</span>
+    </div>
+    <p class="muted">Specialization: {{ assigned.specialization or 'Not listed' }}{% if assigned.is_honors %} · Honors{% endif %}{% if assigned.is_hti %} · HTI{% endif %} · {{ assigned.cluster or 'Cluster unavailable' }}</p>
+    <div class="table-wrap registration-course-table-wrap"><table class="registration-course-table"><thead><tr>
+      <th>Bucket</th><th>Course code</th><th>Course name</th><th>Category</th><th>Specialization</th>
+      {% if assigned.cluster %}<th>Sections · {{ assigned.cluster }}</th>{% endif %}
+      <th>Credits</th><th>Contact hours</th><th>Offered by</th><th>Offered to</th>
+    </tr></thead><tbody>
+    {% for course in assigned.courses %}<tr>
+      <td>{{ course.get('Course Bucket') or '—' }}</td>
+      <td class="mono">{{ course.get('COURSE CODE') or course.get('Course Code') or '—' }}</td>
+      <td>{{ course.get('COURSE NAME') or course.get('Course Name') or '—' }}</td>
+      <td>{{ course.get('Course Category') or '—' }}</td>
+      <td>{{ course.get('SPECALIZATION') or course.get('SPECIALIZATION') or '—' }}</td>
+      {% if assigned.cluster %}<td>{{ course.sections or '—' }}</td>{% endif %}
+      <td>{{ course.get('CR') or '—' }}</td><td>{{ course.get('CH') or '—' }}</td>
+      <td>{{ course.get('OFFERED BY') or '—' }}</td><td>{{ course.get('OFFERED TO') or '—' }}</td>
+    </tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% endfor %}
+{% else %}<div class="empty-state">No students are assigned to this counsellor.</div>{% endif %}
+</section>
+{% elif records %}
+<p class="result-count">{{ records|length }} required course{% if records|length != 1 %}s{% endif %}</p>
+{% if not cluster %}<p class="muted">Choose a cluster above to display the available sections for each course.</p>{% endif %}
+<div class="table-wrap registration-course-table-wrap"><table class="registration-course-table"><thead><tr>
+  <th>Bucket</th><th>Course code</th><th>Course name</th><th>Category</th><th>Specialization</th>
+  {% if cluster %}<th>Sections · Cluster {{ cluster }}</th>{% endif %}
+  <th>Credits</th><th>Contact hours</th><th>Offered by</th><th>Offered to</th>
+</tr></thead><tbody>
+{% for course in records %}<tr>
+  <td>{{ course.get('Course Bucket') or '—' }}</td>
+  <td class="mono">{{ course.get('COURSE CODE') or course.get('Course Code') or '—' }}</td>
+  <td>{{ course.get('COURSE NAME') or course.get('Course Name') or '—' }}</td>
+  <td>{{ course.get('Course Category') or '—' }}</td>
+  <td>{{ course.get('SPECALIZATION') or course.get('SPECIALIZATION') or '—' }}</td>
+  {% if cluster %}<td>{{ course.sections or '—' }}</td>{% endif %}
+  <td>{{ course.get('CR') or '—' }}</td><td>{{ course.get('CH') or '—' }}</td>
+  <td>{{ course.get('OFFERED BY') or '—' }}</td><td>{{ course.get('OFFERED TO') or '—' }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% elif not (reg_no and not student) and (reg_no or specialization) and not selected_counsellor %}
+<div class="empty-state">No required courses match this student or specialization.</div>
+{% elif not reg_no and not specialization and not selected_counsellor %}
+<div class="empty-state">Enter a registration number, choose a specialization, or select a counsellor to view required courses.</div>
+{% endif %}
+{% endif %}
+{% endblock %}

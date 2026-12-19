@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Local data source{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DATA SOURCE</p><h1>Local data source</h1>
+<p class="muted">Refresh portal records from the files in the local data folder.</p></div>
+<span class="badge">Local files</span></div>
+<section class="panel">
+  <h2>Source files</h2>
+  <ul class="source-list">
+    <li><strong>{{ master_workbook }}</strong><span>Student profiles, placement, mode, backlogs and pending lists</span></li>
+    <li><strong>{{ registered_courses_csv }}</strong><span>Registered-course export (CSV or Excel) indexed by university ID</span></li>
+    <li><strong>{{ specializations_workbook }}</strong><span>Specialization records indexed by registration number</span></li>
+    <li><strong>{{ three_two_courses_workbook }}</strong><span>3-2 course catalog for academic year 2026-2027</span></li>
+    <li><strong>{{ cluster_data_workbook }}</strong><span>Student course assignments grouped by Cluster 1 and Cluster 2</span></li>
+    <li><strong>{{ physics_completed_workbook }}</strong><span>Students who already completed Engineering Physics</span></li>
+  </ul>
+  <p class="muted">Folder: <code>{{ data_directory }}</code></p>
+  <p class="muted">Source files are read from local disk. Student edits remain as portal-side overrides after each refresh.</p>
+  <div class="form-actions">
+    <form method="post" action="{{ url_for('local_data_sync') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button primary" type="submit">Sync local files</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

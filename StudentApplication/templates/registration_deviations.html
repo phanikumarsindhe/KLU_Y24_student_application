@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}3-2 deviation report{% endblock %}
+{% block content %}
+<div class="page-heading"><div>
+  <p class="eyebrow">ACADEMIC YEAR 2026–2027 · THIRD YEAR EVEN SEMESTER</p>
+  <h1>3-2 registration deviation report</h1>
+  <p class="muted">Recommended corrections with required-versus-registered credits and course hours for each affected student.</p>
+</div><div class="page-actions">
+  <a class="button primary" href="{{ url_for('registration_deviations', q=query, download='csv') }}">Download CSV</a>
+  <a class="button secondary" href="{{ url_for('registration_analysis') }}">Back to analysis</a>
+</div></div>
+<form class="search-form panel search-panel" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search roll number, student, course, or remark" aria-label="Search deviations">
+  <button class="button primary" type="submit">Search</button>
+  <a class="button secondary" href="{{ url_for('registration_deviations') }}">Clear</a>
+</form>
+<p class="result-count">{{ records|length }} deviation rows across {{ student_count }} students. Course-load totals compare required CR/CH from the course catalog with registered CR and component hours (L+T+P+S).</p>
+{% if records %}
+<div class="table-wrap deviation-table-wrap"><table class="deviation-table"><thead><tr>
+  {% for column in columns %}<th>{{ column }}</th>{% endfor %}
+</tr></thead><tbody>
+{% for record in records %}<tr>
+  {% for column in columns %}<td{% if column == 'remarks' %} class="deviation-remarks"{% endif %}>{{ record[column] or '—' }}</td>{% endfor %}
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty-state">No deviation rows match this search.</div>
+{% endif %}
+{% endblock %}

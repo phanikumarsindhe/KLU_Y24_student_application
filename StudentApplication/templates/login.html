@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Admin sign in{% endblock %}
+{% block content %}
+<section class="login-card">
+  <div class="brand-mark large">KL</div>
+  <p class="eyebrow">KL UNIVERSITY · CSIT</p>
+  <h1>Student management</h1>
+  <p class="muted">Sign in with your administrator account.</p>
+  <form method="post" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="button primary full" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

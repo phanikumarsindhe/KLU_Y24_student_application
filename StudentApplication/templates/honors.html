@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Honors students{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STUDENT PROGRAM</p><h1>Honors students</h1>
+<p class="muted">Students listed in the Honors sheet of the master workbook.</p></div></div>
+<form class="search-form panel" method="get">
+  <input name="q" value="{{ query }}" placeholder="Student name or registration number" aria-label="Student name or registration number">
+  <button class="button primary" type="submit">Search</button>
+  <a class="button secondary" href="{{ url_for('honors') }}">Clear</a>
+</form>
+<p class="result-count">{{ students|length }} student{% if students|length != 1 %}s{% endif %}</p>
+{% if students %}
+<div class="table-wrap"><table><thead><tr><th>Registration no.</th><th>Student</th><th>Program</th></tr></thead><tbody>
+{% for student in students %}<tr>
+  <td class="mono">{% if student.has_profile %}<a class="student-link" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">{{ student.reg_no }}</a>{% else %}{{ student.reg_no }}{% endif %}</td>
+  <td>{% if student.has_profile %}<a class="student-link" href="{{ url_for('student_detail', reg_no=student.reg_no) }}">{{ student.name or '—' }}</a>{% else %}{{ student.name or '—' }}{% endif %}</td>
+  <td><span class="chip">Honors</span></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state">No Honors students match that search.</div>{% endif %}
+{% endblock %}

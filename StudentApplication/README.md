@@ -71,3 +71,43 @@ The database is stored at `instance\students.sqlite3`. A sync refreshes source r
 The existing `import-data <local-workbook>` CLI command remains available for importing a master workbook manually. The local-data page performs the normal refresh from all configured sources, including the Engineering Physics completion roster used by registration analysis.
 
 The master workbook contains 286 complete student records. The placement sheet includes additional students imported as searchable partial profiles; these are not included in the CRT/Non-CRT list, which uses the master roster only.
+
+## PythonAnywhere deployment
+
+The app can run on PythonAnywhere's free web-app plan. SQLite and the `instance` directory must stay on PythonAnywhere's persistent home filesystem; do not deploy it to a host whose free tier discards local files on restart. The app contains sensitive student and family data, so use a private repository and an account authorized to access those records.
+
+1. Create a PythonAnywhere account and a Flask web app using Python 3.10 or newer. In the PythonAnywhere Bash console, clone this private repository using an SSH deploy key with read-only access. Keep the key and any access token out of the repository.
+2. Set the web app's source-code and working directories to the repository's `StudentApplication` directory. Create a virtual environment and install dependencies:
+
+   ```bash
+   python3.10 -m venv ~/.virtualenvs/student-application
+   ~/.virtualenvs/student-application/bin/pip install -r ~/KLU_Y24_student_application/StudentApplication/requirements.txt
+   ```
+
+   Select `~/.virtualenvs/student-application` as the web app's virtualenv in the PythonAnywhere Web tab. Adjust the repository path if you cloned it elsewhere.
+3. Edit the WSGI configuration file linked from the Web tab. Before importing the app, set these values in that server-side file (replace paths and the placeholder with your own values; do not commit them):
+
+   ```python
+   import os
+   import sys
+
+   APP_DIRECTORY = "/home/<your-pythonanywhere-username>/KLU_Y24_student_application/StudentApplication"
+   os.environ["SECRET_KEY"] = "<generate a long random secret>"
+   os.environ["COOKIE_SECURE"] = "true"
+   os.environ["STUDENT_DATA_DIR"] = "/home/<your-pythonanywhere-username>/KLU_Y24_student_application"
+   sys.path.insert(0, APP_DIRECTORY)
+
+   from passenger_wsgi import application
+   ```
+
+   Generate the secret in the PythonAnywhere console with `python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`, then paste it into the WSGI configuration. Ensure the source workbooks are present in `STUDENT_DATA_DIR` and that their filenames match the defaults above (or configure the corresponding `STUDENT_*` environment variables).
+4. In the Bash console, create the administrator account:
+
+   ```bash
+   cd ~/KLU_Y24_student_application/StudentApplication
+   ~/.virtualenvs/student-application/bin/python app.py create-admin --username admin
+   ```
+
+   Enter a unique password of at least 12 characters when prompted. Then reload the web app from the Web tab, sign in over HTTPS, and run **Local data → Sync local files**.
+
+The included `passenger_wsgi.py` rejects startup unless a session secret and secure-cookie setting are configured. Keep the SQLite database and source workbooks in the PythonAnywhere account's persistent storage, restrict access to the hosting account, and back up the database securely.
